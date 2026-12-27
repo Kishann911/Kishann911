@@ -5,7 +5,7 @@
 
 To add a project, add a Station to ROUTE (newest first) and run this again.
 The drawing beside a station lives in art.py, under the same slug.
-It redraws map/svg/ and rewrites the marked parts of README.md. Edit the table there by hand.
+It redraws map/svg/ and rewrites the marked parts of README.md.
 """
 from __future__ import annotations
 
@@ -110,6 +110,15 @@ SKILLS = [  # heading, colour, stops
                               "Google Cloud, Cloudflare, Vercel, Netlify, Render"),
     ("Tools", "ink", "Git, GitHub, Figma, Canva, Postman, Puppeteer, Selenium, Playwright, npm, Visual Studio, n8n, "
                      "Notion, Arduino, OpenSea"),
+]
+
+DEPARTURES = [  # name, lines, what opens, its address, repository (None when it is private)
+    ("Tree of Knowledge", "JT", "Website", "https://tree-of-knowledge.vercel.app/", f"{USER}/tree-of-knowledge"),
+    ("SLM Studio", "TK", "Website", "https://local-slm-marketplace.vercel.app/", None),
+    ("TaxPilot", "TP", "App", "https://taxpilot-eta.vercel.app", f"{USER}/TaxPilot"),
+    ("CodeLafda", "T", "Game", "https://codelafda.vercel.app/", f"{USER}/CodeLafda"),
+    ("BookFast", "J", "App", "https://book-fast.vercel.app/", f"{USER}/BookFast"),
+    ("GitFlex", "T", "App", "https://git-flex-brown.vercel.app/", f"{USER}/GitFlex"),
 ]
 
 NAME = "Kishan Ojha"
@@ -494,6 +503,94 @@ def exits():
             d.save(f"exit-{slug}-{size}", 60 if size == "wide" else 84)
 
 
+# ---------------------------------------------------------------- departure board
+
+BOARD = dict(panel="#1B1C20", flap="#2C2E35", fold="#3B3E47", text="#F7F4EA", soft="#A9A79D")
+FLIPS, PERIOD, FLIP = 5, 10, .9  # letters shown before the right one, seconds per loop, length of a flip in percent
+
+
+def flaps(d: Drawing, text: str, cells: int, x: float, cy: float, w: float, h: float, size: float,
+          fill: str, delay: int):
+    """A run of split flaps. Each letter drops through a few others and lands on the right one."""
+    scale, tall = size / SEMI.upm, h / (size / SEMI.upm)
+    text = text.upper().ljust(cells)
+    if not any(".strip" in rule for rule in d.css):
+        drops = "".join(f"{k * FLIP:.2f}%{{transform:translateY({-(FLIPS - k) * tall:.0f}px)}}" for k in range(FLIPS))
+        falls = "".join(f"{k * FLIP:.2f}%{{opacity:1;transform:none}}{(k + 1) * FLIP - .01:.2f}%{{opacity:1;transform:scaleY(-1)}}"
+                        for k in range(FLIPS))
+        d.css.append(f"@keyframes strip{{{drops}{FLIPS * FLIP:.2f}%,100%{{transform:none}}}}"
+                     f"@keyframes fall{{{falls}{FLIPS * FLIP:.2f}%,100%{{opacity:0;transform:none}}}}"
+                     f".strip{{animation:strip {PERIOD}s infinite step-end}}.fall{{opacity:0;animation:fall {PERIOD}s infinite linear}}")
+    clip = f"c{len(d.body)}"
+    d.add(f'<clipPath id="{clip}"><rect x="{x:g}" y="{cy - h / 2:g}" width="{cells * w:g}" height="{h:g}"/></clipPath>')
+    d.add("".join(f'<rect x="{x + i * w + 1:g}" y="{cy - h / 2:g}" width="{w - 2:g}" height="{h:g}" rx="2" fill="{BOARD["flap"]}"/>'
+                  for i in range(cells)))
+    letters, falling = [], []
+    for i, ch in enumerate(text):
+        if ch == " ":
+            continue
+        cx, at = x + (i + .5) * w, f'style="animation-delay:{delay + i * 55}ms"'
+        reel = ch + "".join("ETAOINSRHLDCUMFPGWYBVK"[(ord(ch) * 7 + i * 5 + k * 11) % 22] for k in range(FLIPS))
+        uses = []
+        for k, c in enumerate(reel):
+            glyph = SEMI.cmap[ord(c)]
+            key = d.defs.setdefault((SEMI.id, glyph), (f"g{len(d.defs)}", SEMI.outline(glyph)))[0]
+            uses.append(f'<use href="#{key}" x="{-SEMI.glyphs[glyph].width / 2:.0f}" y="{k * tall - 350:.0f}"/>')
+        letters.append(f'<g transform="translate({cx:g} {cy:g}) scale({scale:.5f} {-scale:.5f})"><g class="strip" {at}>{"".join(uses)}</g></g>')
+        falling.append(f'<g transform="translate({cx:g} {cy:g})"><rect class="fall" {at} x="{1 - w / 2:g}" y="{-h / 2:g}" '
+                       f'width="{w - 2:g}" height="{h / 2:g}" fill="{BOARD["fold"]}"/></g>')
+    d.add(f'<g data-clip="{clip}" clip-path="url(#{clip})" fill="{fill}">{"".join(letters)}{"".join(falling)}</g>')
+    d.add(f'<path d="M{x:g} {cy:g}h{cells * w:g}" stroke="{BOARD["panel"]}" stroke-width="{h * .028:.2f}"/>')
+
+
+def board():
+    """The departure board. It is a black sign in both themes, so there is no light or dark version.
+    Every row is two pictures side by side, 80 and 20 percent wide, because a picture can carry only one link.
+    Each picture is a separate slat with a clear edge, so browser rounding can never show as a hairline."""
+    c, yellow = THEMES["dark"], THEMES["dark"]["J"]
+
+    def panel(width, height, left=0, right=0):
+        d = Drawing(width, "dark")
+        d.add(f'<rect x="{left}" width="{width - left - right}" height="{height - 4}" fill="{BOARD["panel"]}"/>')
+        return d
+
+    for size in ("wide", "small"):
+        wide = size == "wide"
+        full, left, right = (880, 704, 176) if wide else (400, 320, 80)
+        d = panel(full, 44 if wide else 38)
+        labels = ((74, "Project"), (504, "Open it"), (716, "Code")) if wide else ((13, "Project"), (325, "Code"))
+        for x, label in labels:
+            d.text(SEMI, label, x, 26 if wide else 22, 17 if wide else 15, BOARD["soft"])
+        d.save(f"board-head-{size}", 44 if wide else 38)
+
+        for n, (name, lines, kind, _, repo) in enumerate(DEPARTURES):
+            slug, wait, height = name.lower().replace(" ", "-"), 300 + n * 170, 58 if wide else 78
+            go, code = panel(left, height, right=2), panel(right, height, left=2)
+            if wide:
+                for i, line in enumerate(lines):
+                    go.bullet(line, (38 if len(lines) == 1 else 26) + i * 25, 27, 11)
+                flaps(go, name, 17, 72, 27, 24.6, 40, 25, BOARD["text"], wait)
+                flaps(go, kind, 7, 502, 27, 24.6, 40, 25, yellow, wait + 17 * 55)
+                go.add(f'<path d="M680 32l11-11M682 21h9v9" stroke="{yellow}" stroke-width="2.6"/>')
+                flaps(code, "Code" if repo else "Private", 7, 10, 27, 22.6, 40, 23,
+                      BOARD["text"] if repo else BOARD["soft"], wait + 24 * 55)
+            else:
+                flaps(go, name, 17, 11, 21, 17.4, 30, 17, BOARD["text"], wait)
+                flaps(go, kind, 7, 11, 55, 14.4, 24, 13.8, yellow, wait + 500)
+                go.add(f'<path d="M121 59l9-9M122.500 50h7.500v7.500" stroke="{yellow}" stroke-width="2.2"/>'.replace(".500", ".5"))
+                for i, line in enumerate(reversed(lines)):
+                    go.bullet(line, 296 - i * 22, 55, 9.5)
+                code.add(f'<rect x="8" y="6" width="64" height="62" rx="2" fill="{BOARD["flap"]}"/>')
+                if repo:
+                    code.add(f'<path d="M31 20l-9 9 9 9M49 20l9 9-9 9M43 17l-6 24" stroke="{BOARD["text"]}" stroke-width="3"/>')
+                else:
+                    code.add(f'<rect x="30" y="27" width="20" height="15" fill="{BOARD["soft"]}"/>'
+                             f'<path d="M34 27v-4a6 6 0 0 1 12 0v4" stroke="{BOARD["soft"]}" stroke-width="3"/>')
+                code.text(SEMI, "Code" if repo else "Private", 40, 60, 14, BOARD["text"] if repo else BOARD["soft"], "middle")
+            go.save(f"board-{slug}-go-{size}", height)
+            code.save(f"board-{slug}-code-{size}", height)
+
+
 # ---------------------------------------------------------------- readme
 
 
@@ -511,6 +608,22 @@ def exit_tile(n: int, slug: str, label: str, href: str) -> str:
     p = f"map/svg/exit-{slug}"
     return (f'<a href="{href}"><picture><source media="(max-width: 600px)" srcset="{p}-small.svg">'
             f'<img src="{p}-wide.svg" width="19.9%" align="top" alt="Exit {n}: {label}"></picture></a>')
+
+
+def board_picture(file: str, width: int, href: str, alt: str) -> str:
+    p = f"map/svg/board-{file}"
+    return (f'<a href="{href}"><picture><source media="(max-width: 600px)" srcset="{p}-small.svg">'
+            f'<img src="{p}-wide.svg" width="{width}%" align="top" alt="{html.escape(alt)}"></picture></a>')
+
+
+def board_rows() -> str:
+    parts = [board_picture("head", 100, "#departures", "Departure board: projects you can open now")]
+    for name, _, kind, href, repo in DEPARTURES:
+        slug = name.lower().replace(" ", "-")
+        parts.append(board_picture(f"{slug}-go", 80, href, f"{name}: open the {kind.lower()}"))
+        parts.append(board_picture(f"{slug}-code", 20, repo or "#exits",
+                                   f"{name}: code on GitHub" if repo else f"{name}: the code is private"))
+    return "".join(parts)
 
 
 def fill(readme: str, block: str, content: str) -> str:
@@ -551,10 +664,12 @@ def main():
         origin(lay, theme, f"origin-{tag}", max(last.values()))
     parts.append(picture("origin", f"{USER}?tab=repositories", f"{ORIGIN[0]}, {ORIGIN[1]}. The map starts here."))
     exits()
+    board()
 
     path = HERE.parent / "README.md"
     text = fill(path.read_text(), "map", "".join(parts))
     text = fill(text, "skills", picture("skills", "#skills", " ".join(f"{h}: {s}." for h, _, s in SKILLS)))
+    text = fill(text, "departures", board_rows())
     text = fill(text, "exits", "".join(exit_tile(n, *e) for n, e in enumerate(EXITS, 1)))
     path.write_text(text)
 
