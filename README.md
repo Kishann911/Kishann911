@@ -1,183 +1,38 @@
-<!-- ====================== HEADER ====================== -->
+<!-- The map is drawn by map/build.py. To add a project, add a Station there and run it again. -->
+<!-- map:start -->
+<p><a href="https://kishanojha.vercel.app/"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="map/svg/hero-small-dark.svg"><source media="(max-width: 600px)" srcset="map/svg/hero-small-light.svg"><source media="(prefers-color-scheme: dark)" srcset="map/svg/hero-wide-dark.svg"><img src="map/svg/hero-wide-light.svg" width="100%" align="top" alt="Kishan Ojha. Full-stack developer. Tech lead at Noesis Tech &amp; Finance Consulting, studying computer science at ITM Skills University. Each line is something I build with, and each station is a project. Scroll down to go back in time. A line ends where I picked it up. Lines: JavaScript, TypeScript, Python, Infrastructure, Dart."></picture></a><a href="https://github.com/Kishann911/tree-of-knowledge"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="map/svg/tree-of-knowledge-small-dark.svg"><source media="(max-width: 600px)" srcset="map/svg/tree-of-knowledge-small-light.svg"><source media="(prefers-color-scheme: dark)" srcset="map/svg/tree-of-knowledge-wide-dark.svg"><img src="map/svg/tree-of-knowledge-wide-light.svg" width="100%" align="top" alt="Tree of Knowledge, Dec 2026. A plugin that hands coding agents the known fix for the error they just hit. 1,059 cards, all local. Built with TypeScript, Node.js, MCP. On the JavaScript and TypeScript lines."></picture></a><a href="https://github.com/Kishann911/Parity"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="map/svg/parity-small-dark.svg"><source media="(max-width: 600px)" srcset="map/svg/parity-small-light.svg"><source media="(prefers-color-scheme: dark)" srcset="map/svg/parity-wide-dark.svg"><img src="map/svg/parity-wide-light.svg" width="100%" align="top" alt="Parity, Oct 2026. An atlas of the gender gap in Indian education, built from public records for 640 districts. Built with Next.js, Tailwind CSS, Python. On the TypeScript and Python lines."></picture></a><a href="https://github.com/Kishann911/IndiGo_Flight_Booking_Case-115"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="map/svg/flight-booking-small-dark.svg"><source media="(max-width: 600px)" srcset="map/svg/flight-booking-small-light.svg"><source media="(prefers-color-scheme: dark)" srcset="map/svg/flight-booking-wide-dark.svg"><img src="map/svg/flight-booking-wide-light.svg" width="100%" align="top" alt="Flight Booking, Oct 2026. Airline app case study: fare search, a 30-row seat map, check-in and a boarding pass. Built with Flutter, Dart. On the Dart line."></picture></a><a href="https://github.com/Kishann911/Email-Classification-AI-ML"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="map/svg/mailsort-small-dark.svg"><source media="(max-width: 600px)" srcset="map/svg/mailsort-small-light.svg"><source media="(prefers-color-scheme: dark)" srcset="map/svg/mailsort-wide-dark.svg"><img src="map/svg/mailsort-wide-light.svg" width="100%" align="top" alt="MailSort, Oct 2026. Sorts messages into six topics. 90.5% accuracy on 7,532 Usenet posts it had never seen. Built with scikit-learn, Streamlit. On the Python line."></picture></a><a href="https://github.com/Kishann911/TaxPilot"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="map/svg/taxpilot-small-dark.svg"><source media="(max-width: 600px)" srcset="map/svg/taxpilot-small-light.svg"><source media="(prefers-color-scheme: dark)" srcset="map/svg/taxpilot-wide-dark.svg"><img src="map/svg/taxpilot-wide-light.svg" width="100%" align="top" alt="TaxPilot, Sep 2026. Indian income tax for AY 2026-27. AI reads the documents, plain tested code does the maths. Built with Next.js, Python, Docker. On the TypeScript and Python lines."></picture></a><a href="https://github.com/Kishann911?tab=repositories&amp;language=dart"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="map/svg/start-dart-small-dark.svg"><source media="(max-width: 600px)" srcset="map/svg/start-dart-small-light.svg"><source media="(prefers-color-scheme: dark)" srcset="map/svg/start-dart-wide-dark.svg"><img src="map/svg/start-dart-wide-light.svg" width="100%" align="top" alt="First Dart repository, Aug 2026. The Dart line starts here."></picture></a><a href="https://github.com/Kishann911/AeroMed_DevOps_Platform"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="map/svg/aeromed-small-dark.svg"><source media="(max-width: 600px)" srcset="map/svg/aeromed-small-light.svg"><source media="(prefers-color-scheme: dark)" srcset="map/svg/aeromed-wide-dark.svg"><img src="map/svg/aeromed-wide-light.svg" width="100%" align="top" alt="AeroMed, Jun 2026. Kubernetes platform for a simulated air ambulance. Break a service and watch it recover. Built with Kubernetes, Terraform, Jenkins, Prometheus. On the Python and Infrastructure lines."></picture></a><a href="https://github.com/Kishann911/CodeLafda"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="map/svg/codelafda-small-dark.svg"><source media="(max-width: 600px)" srcset="map/svg/codelafda-small-light.svg"><source media="(prefers-color-scheme: dark)" srcset="map/svg/codelafda-wide-dark.svg"><img src="map/svg/codelafda-wide-light.svg" width="100%" align="top" alt="CodeLafda, Feb 2026. A multiplayer bug hunt where one player is secretly sabotaging the code. Built with Next.js, PartyKit, Monaco Editor. On the TypeScript line."></picture></a><a href="https://github.com/Kishann911/TextMorph"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="map/svg/textmorph-small-dark.svg"><source media="(max-width: 600px)" srcset="map/svg/textmorph-small-light.svg"><source media="(prefers-color-scheme: dark)" srcset="map/svg/textmorph-wide-dark.svg"><img src="map/svg/textmorph-wide-light.svg" width="100%" align="top" alt="TextMorph, Feb 2026. Finds the text inside an image and replaces it without disturbing the picture around it. Built with Next.js, OpenCV, Redis. On the TypeScript and Python lines."></picture></a><a href="https://github.com/Kishann911/BookFast"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="map/svg/bookfast-small-dark.svg"><source media="(max-width: 600px)" srcset="map/svg/bookfast-small-light.svg"><source media="(prefers-color-scheme: dark)" srcset="map/svg/bookfast-wide-dark.svg"><img src="map/svg/bookfast-wide-light.svg" width="100%" align="top" alt="BookFast, Dec 2025. Shared resource booking. The server refuses double bookings and everyone sees changes live. Built with MongoDB, Express, React, Socket.IO. On the JavaScript line."></picture></a><a href="https://github.com/Kishann911?tab=repositories&amp;language=javascript"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="map/svg/start-javascript-small-dark.svg"><source media="(max-width: 600px)" srcset="map/svg/start-javascript-small-light.svg"><source media="(prefers-color-scheme: dark)" srcset="map/svg/start-javascript-wide-dark.svg"><img src="map/svg/start-javascript-wide-light.svg" width="100%" align="top" alt="First JavaScript repository, Dec 2025. The JavaScript line starts here."></picture></a><a href="https://github.com/Kishann911?tab=repositories&amp;language=typescript"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="map/svg/start-typescript-small-dark.svg"><source media="(max-width: 600px)" srcset="map/svg/start-typescript-small-light.svg"><source media="(prefers-color-scheme: dark)" srcset="map/svg/start-typescript-wide-dark.svg"><img src="map/svg/start-typescript-wide-light.svg" width="100%" align="top" alt="First TypeScript repository, Oct 2025. The TypeScript line starts here."></picture></a><a href="https://github.com/Kishann911?tab=repositories&amp;language=python"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="map/svg/start-python-small-dark.svg"><source media="(max-width: 600px)" srcset="map/svg/start-python-small-light.svg"><source media="(prefers-color-scheme: dark)" srcset="map/svg/start-python-wide-dark.svg"><img src="map/svg/start-python-wide-light.svg" width="100%" align="top" alt="First Python repository, Jan 2025. The Python line starts here."></picture></a><a href="https://github.com/Kishann911?tab=repositories"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="map/svg/origin-small-dark.svg"><source media="(max-width: 600px)" srcset="map/svg/origin-small-light.svg"><source media="(prefers-color-scheme: dark)" srcset="map/svg/origin-wide-dark.svg"><img src="map/svg/origin-wide-light.svg" width="100%" align="top" alt="First repository, Oct 2024. The map starts here."></picture></a></p>
+<!-- map:end -->
 
-<h1 align="center">Hey 👋, I'm Kishan</h1>
+## Timetable
 
-<h3 align="center">
-🚀 Full-Stack Developer | UI/UX Enthusiast | Problem Solver
-</h3>
+| Project | What it is | Open it |
+| :-- | :-- | :-- |
+| [Tree of Knowledge](https://github.com/Kishann911/tree-of-knowledge) | Known fixes for the errors coding agents keep hitting | [Website and install](https://tree-of-knowledge.vercel.app/) |
+| [Parity](https://github.com/Kishann911/Parity) | Gender gap in Indian education, district by district | [Atlas](https://parity-five-nu.vercel.app) |
+| [Flight Booking](https://github.com/Kishann911/IndiGo_Flight_Booking_Case-115) | Student case study of an airline app | [Android APK](https://github.com/Kishann911/IndiGo_Flight_Booking_Case-115/releases/latest) |
+| [MailSort](https://github.com/Kishann911/Email-Classification-AI-ML) | Topic classifier for email text | [Classifier](https://kishann911-email-classification-ai-ml-app-txy5d3.streamlit.app/) |
+| [TaxPilot](https://github.com/Kishann911/TaxPilot) | Indian income tax engine for AY 2026-27 | [Tax studio](https://taxpilot-eta.vercel.app) |
+| [AeroMed](https://github.com/Kishann911/AeroMed_DevOps_Platform) | Kubernetes platform with failure drills | [Run it locally](https://github.com/Kishann911/AeroMed_DevOps_Platform#quick-start-local-demo) |
+| [CodeLafda](https://github.com/Kishann911/CodeLafda) | Multiplayer bug hunt with a saboteur | [Game](https://codelafda.vercel.app/) |
+| [TextMorph](https://github.com/Kishann911/TextMorph) | Replaces text inside images | [Source](https://github.com/Kishann911/TextMorph) |
+| [BookFast](https://github.com/Kishann911/BookFast) | Live resource booking without double bookings | [App](https://book-fast.vercel.app/) |
 
-<p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=22&duration=2500&pause=800&color=38BDF8&center=true&vCenter=true&width=550&lines=Full+Stack+Developer;MERN+Stack+Engineer;UI%2FUX+Focused+Builder;Turning+Ideas+Into+Products;Always+Learning+%26+Building" />
+## Lines
+
+| Line | Since | What I build with |
+| :-- | :-- | :-- |
+| JavaScript | Dec 2025 | Node.js, Express, React, MongoDB, Socket.IO |
+| TypeScript | Oct 2025 | Next.js, Tailwind CSS, Framer Motion, GSAP, PartyKit |
+| Python | Jan 2025 | scikit-learn, pandas, NumPy, Flask, Streamlit, OpenCV |
+| Infrastructure | Jun 2026 | Docker, Kubernetes, Terraform, Jenkins, Prometheus, Grafana |
+| Dart | Aug 2026 | Flutter |
+
+## Exits
+
+<p>
+<a href="https://kishanojha.vercel.app/"><img src="map/svg/exit-portfolio.svg" width="160" alt="Exit 1: Portfolio"></a>
+<a href="mailto:kishanojha462@gmail.com"><img src="map/svg/exit-email.svg" width="160" alt="Exit 2: Email"></a>
+<a href="https://www.linkedin.com/in/kishan-ojha-571876330/"><img src="map/svg/exit-linkedin.svg" width="160" alt="Exit 3: LinkedIn"></a>
+<a href="https://x.com/kishann911"><img src="map/svg/exit-x.svg" width="160" alt="Exit 4: X"></a>
+<a href="https://instagram.com/_kishann911"><img src="map/svg/exit-instagram.svg" width="160" alt="Exit 5: Instagram"></a>
 </p>
-
----
-
-<!-- ====================== HERO IMAGES ====================== -->
-<p align="center">
-  <img src="https://camo.githubusercontent.com/6367ff560785bd22a8a56f61331a6480f35b59bf3b52646d5bbed18f80fc337f/68747470733a2f2f6d65646961312e67697068792e636f6d2f6d656469612f76312e59326c6b505463354d4749334e6a45784d57526863584a6c6457746d5a5468684f5870726433566d656d687364486b7762476c6a656e42704e485a764d47317861484a704f435a6c634431324d563970626e526c636d35686246396e61575a66596e6c666157516d593351395a772f6247677363356d576f727966674b427831752f67697068792e676966" width="45%" />
-</p>
-
----
-
-<!-- ====================== ABOUT ====================== -->
-
-## 👨‍💻 About Me
-
-Hi, I'm **Kishan** — a Full-Stack Developer who enjoys building efficient, scalable, and visually appealing web applications.
-
-I focus on clean architecture, smooth user experiences, and writing code that is easy to maintain and scale.
-
-<br />
-
-<!-- ====================== TECH STACK ====================== -->
-
-## 🛠️ Tech Stack
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" />
-  <img src="https://img.shields.io/badge/C-00599C?style=for-the-badge&logo=c&logoColor=white" />
-  <img src="https://img.shields.io/badge/C%2B%2B-00599C?style=for-the-badge&logo=c%2B%2B&logoColor=white" />
-  <img src="https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" />
-  <img src="https://img.shields.io/badge/Solidity-363636?style=for-the-badge&logo=solidity&logoColor=white" />
-  <img src="https://img.shields.io/badge/Liquid-95BF47?style=for-the-badge&logo=shopify&logoColor=white" />
-  <img src="https://img.shields.io/badge/Dart-0175C2?style=for-the-badge&logo=dart&logoColor=white" />
-  <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" />
-  <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" />
-  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" />
-  <img src="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white" />
-  <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" />
-  <img src="https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=next.js&logoColor=white" />
-  <img src="https://img.shields.io/badge/Angular-DD0031?style=for-the-badge&logo=angular&logoColor=white" />
-  <img src="https://img.shields.io/badge/Vue.js-35495E?style=for-the-badge&logo=vuedotjs&logoColor=4FC08D" />
-  <img src="https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white" />
-  <img src="https://img.shields.io/badge/Redux-764ABC?style=for-the-badge&logo=redux&logoColor=white" />
-  <img src="https://img.shields.io/badge/Sass-CC6699?style=for-the-badge&logo=sass&logoColor=white" />
-  <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" />
-  <img src="https://img.shields.io/badge/Bootstrap-563D7C?style=for-the-badge&logo=bootstrap&logoColor=white" />
-  <img src="https://img.shields.io/badge/Material--UI-0081CB?style=for-the-badge&logo=material-ui&logoColor=white" />
-  <img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white" />
-  <img src="https://img.shields.io/badge/WebGL-990000?style=for-the-badge&logo=webgl&logoColor=white" />
-  <img src="https://img.shields.io/badge/WordPress-117AC9?style=for-the-badge&logo=wordpress&logoColor=white" />
-  <img src="https://img.shields.io/badge/Node.js-43853D?style=for-the-badge&logo=node.js&logoColor=white" />
-  <img src="https://img.shields.io/badge/Express.js-404D59?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=white" />
-  <img src="https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi&logoColor=white" />
-  <img src="https://img.shields.io/badge/MongoDB-4EA94B?style=for-the-badge&logo=mongodb&logoColor=white" />
-  <img src="https://img.shields.io/badge/MySQL-005C84?style=for-the-badge&logo=mysql&logoColor=white" />
-  <img src="https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white" />
-  <img src="https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black" />
-  <img src="https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" />
-  <img src="https://img.shields.io/badge/GraphQL-E10098?style=for-the-badge&logo=graphql&logoColor=white" />
-  <img src="https://img.shields.io/badge/REST%20API-005571?style=for-the-badge&logo=fastapi&logoColor=white" />
-  <img src="https://img.shields.io/badge/Cloudflare-F38020?style=for-the-badge&logo=cloudflare&logoColor=white" />
-  <img src="https://img.shields.io/badge/Render-46E3B7?style=for-the-badge&logo=render&logoColor=white" />
-  <img src="https://img.shields.io/badge/Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white" />
-  <img src="https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" />
-  <img src="https://img.shields.io/badge/Google_Cloud-4285F4?style=for-the-badge&logo=google-cloud&logoColor=white" />
-  <img src="https://img.shields.io/badge/Matplotlib-11557c?style=for-the-badge&logo=python&logoColor=white" />
-  <img src="https://img.shields.io/badge/Pandas-150458?style=for-the-badge&logo=pandas&logoColor=white" />
-  <img src="https://img.shields.io/badge/Numpy-013243?style=for-the-badge&logo=numpy&logoColor=white" />
-  <img src="https://img.shields.io/badge/Power_BI-F2C811?style=for-the-badge&logo=powerbi&logoColor=black" />
-  <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" />
-  <img src="https://img.shields.io/badge/GIT-E44C30?style=for-the-badge&logo=git&logoColor=white" />
-  <img src="https://img.shields.io/badge/GitHub-100000?style=for-the-badge&logo=github&logoColor=white" />
-  <img src="https://img.shields.io/badge/Visual_Studio-5C2D91?style=for-the-badge&logo=visual%20studio&logoColor=white" />
-  <img src="https://img.shields.io/badge/Figma-F24E1E?style=for-the-badge&logo=figma&logoColor=white" />
-  <img src="https://img.shields.io/badge/Postman-FF6C37?style=for-the-badge&logo=postman&logoColor=white" />
-  <img src="https://img.shields.io/badge/NPM-CB3837?style=for-the-badge&logo=npm&logoColor=white" />
-  <img src="https://img.shields.io/badge/Puppeteer-40B5A4?style=for-the-badge&logo=puppeteer&logoColor=white" />
-  <img src="https://img.shields.io/badge/Selenium-43B02A?style=for-the-badge&logo=selenium&logoColor=white" />
-  <img src="https://img.shields.io/badge/Notion-000000?style=for-the-badge&logo=notion&logoColor=white" />
-  <img src="https://img.shields.io/badge/OpenSea-2081E2?style=for-the-badge&logo=opensea&logoColor=white" />
-  <img src="https://img.shields.io/badge/Arduino-00979D?style=for-the-badge&logo=arduino&logoColor=white" />
-  <img src="https://img.shields.io/badge/Canva-00C4CC?style=for-the-badge&logo=canva&logoColor=white" />
-</p>
-
-<br />
-
-<!-- ====================== WORK STYLE ====================== -->
-
-## ⚙️ How I Work
-
-- **🚀 Performance First**: I prioritize optimizing load times and ensuring fluid animations (60fps).
-- **🔒 Security Conscious**: Implementing best practices like sanitization, validations, and secure auth flows.
-- **🧩 Component-Driven**: Building reusable, atomic components for maintainable and scalable UI.
-- **📱 Responsive Design**: Mobile-first approach ensuring perfect rendering on any device.
-- **🧪 Testing & Quality**: Writing robust unit/integration tests to catch bugs early.
-
-<br />
-
-<!-- ====================== USER FLOW ====================== -->
-
-## 🌀 Typical Development Flow
-
-```text
-💡 Idea  ➔  📝 Plan  ➔  🎨 Design  ➔  💻 Code  ➔  � Review  ➔  🧪 Test  ➔  🚀 Deploy
-  │           │           │           │           │           │            │
-  └───────────┴───────────┴───────────┴───────────┴───────────┴────────────┘
-                            🔄 Continuous Iteration
-```
-
-<br />
-
-<!-- ====================== PROJECT STRUCTURE ====================== -->
-
-## 📂 Typical Project Structure
-
-```bash
-project-root/
-├── 📁 client/                # Frontend (React/Next.js)
-│   ├── 📁 src/
-│   │   ├── 📁 assets/        # Images, Fonts, Icons
-│   │   ├── 📁 components/    # Reusable UI Components (Button, Card, etc.)
-│   │   ├── 📁 hooks/         # Custom React Hooks
-│   │   ├── 📁 pages/         # Application Routes
-│   │   ├── 📁 services/      # API Calls & External Services
-│   │   ├── 📁 store/         # State Management (Redux/Zustand)
-│   │   ├── 📁 styles/        # Global Styles & Themes
-│   │   └── 📁 utils/         # Helper Functions
-│   └── 📄 package.json
-│
-├── 📁 server/                # Backend (Node/Express/Django)
-│   ├── 📁 config/            # Environment & DB Config
-│   ├── 📁 controllers/       # Request Handlers
-│   ├── 📁 models/            # Database Schemas
-│   ├── 📁 routes/            # API Endpoints
-│   ├── 📁 middleware/        # Auth & Validations
-│   ├── 📁 services/          # Business Logic
-│   └── 📄 app.js
-│
-└── 📄 README.md              # Documentation
-```
-
-<br />
-
-<!-- ====================== CONTRIBUTION SNAKE ====================== -->
-
-## 🐍 GitHub Activity
-
-<p align="center">
-  <img src="https://github.com/Platane/snk/raw/output/github-contribution-grid-snake.svg" alt="GitHub Snake" />
-</p>
-
-<br />
-
-<!-- ====================== CONTACT ====================== -->
-
-## 📫 Contact Me
-
-<div align="center">
-  <a href="mailto:kishanojha462@gmail.com">
-    <img src="https://img.shields.io/badge/Gmail-D14836?style=for-the-badge&logo=gmail&logoColor=white" alt="Gmail" />
-  </a>
-  <a href="https://www.linkedin.com/in/kishan-ojha-571876330/">
-    <img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" />
-  </a>
-  <a href="https://instagram.com/_kishann911">
-    <img src="https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram" />
-  </a>
-</div>
-
-<br />
-
-<p align="center"> ✨ Thanks for stopping by — happy coding! ✨ </p>
