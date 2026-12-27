@@ -4,7 +4,8 @@
     python3 map/build.py
 
 To add a project, add a Station to ROUTE (newest first) and run this again.
-It redraws map/svg/ and rewrites the part of README.md between the map markers.
+The drawing beside a station lives in art.py, under the same slug.
+It redraws map/svg/ and rewrites the marked parts of README.md. Edit the table there by hand.
 """
 from __future__ import annotations
 
@@ -17,6 +18,8 @@ from pathlib import Path
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
 
+from art import ART
+
 HERE = Path(__file__).parent
 OUT = HERE / "svg"
 USER = "https://github.com/Kishann911"
@@ -26,9 +29,9 @@ USER = "https://github.com/Kishann911"
 LINES = {  # letter: name, in track order from left to right
     "J": "JavaScript",
     "T": "TypeScript",
+    "K": "Kotlin",
     "P": "Python",
-    "I": "Infrastructure",
-    "D": "Dart",
+    "R": "Rust",
 }
 
 
@@ -40,7 +43,10 @@ class Station:
     date: str
     text: str
     stack: str
-    repo: str
+    href: str
+    major: bool = False
+    private: bool = False
+    ends: str = ""  # a line whose first project this is, so its track stops here
 
 
 @dataclass
@@ -52,59 +58,80 @@ class Start:
     query: str
 
 
-ROUTE = [
+ROUTE = [  # newest first
     Station("tree-of-knowledge", "Tree of Knowledge", "JT", "Dec 2026",
-            "A plugin that hands coding agents the known fix for the error they just hit. 1,059 cards, all local.",
-            "TypeScript, Node.js, MCP", "tree-of-knowledge"),
-    Station("parity", "Parity", "TP", "Oct 2026",
-            "An atlas of the gender gap in Indian education, built from public records for 640 districts.",
-            "Next.js, Tailwind CSS, Python", "Parity"),
-    Station("flight-booking", "Flight Booking", "D", "Oct 2026",
-            "Airline app case study: fare search, a 30-row seat map, check-in and a boarding pass.",
-            "Flutter, Dart", "IndiGo_Flight_Booking_Case-115"),
-    Station("mailsort", "MailSort", "P", "Oct 2026",
-            "Sorts messages into six topics. 90.5% accuracy on 7,532 Usenet posts it had never seen.",
-            "scikit-learn, Streamlit", "Email-Classification-AI-ML"),
+            "A free plugin that hands coding agents the known fix for the error they just hit. 1,059 cards for "
+            "Claude Code, Codex, Gemini CLI and Antigravity, all on your own machine.",
+            "TypeScript, Node.js", f"{USER}/tree-of-knowledge", major=True),
+    Station("lead-automation", "Lead Automation MCP", "R", "Dec 2026",
+            "Finds young startups in funding news, SEC filings and hiring posts, checks the facts and scores each one. "
+            "AI apps can call it as a tool.",
+            "Rust, MCP", "#exits", private=True, ends="R"),
+    Station("slm-studio", "SLM Studio", "TK", "Nov 2026",
+            "An Android app that runs AI models on the phone itself. Chat, ask about a photo, subtitle a video or "
+            "clean up a recording with the internet off.",
+            "Kotlin, Swift, TypeScript, llama.cpp", "https://local-slm-marketplace.vercel.app/",
+            major=True, private=True, ends="K"),
+    Station("leadcom", "LeadCom", "P", "Oct 2026",
+            "Email outreach you host yourself. One small service with its own database, paced sending and "
+            "one-click unsubscribe.",
+            "FastAPI, SQLite, Docker", "#exits", private=True),
     Station("taxpilot", "TaxPilot", "TP", "Sep 2026",
-            "Indian income tax for AY 2026-27. AI reads the documents, plain tested code does the maths.",
-            "Next.js, Python, Docker", "TaxPilot"),
-    Start("D", "First Dart repository", "Aug 2026", "dart"),
-    Station("aeromed", "AeroMed", "PI", "Jun 2026",
-            "Kubernetes platform for a simulated air ambulance. Break a service and watch it recover.",
-            "Kubernetes, Terraform, Jenkins, Prometheus", "AeroMed_DevOps_Platform"),
+            "Indian income tax for AY 2026-27. Compares both regimes in the browser and shows how it got there.",
+            "Next.js, Python, Docker", f"{USER}/TaxPilot"),
+    Station("mantra", "MANTRA", "TP", "Sep 2026",
+            "Smart India Hackathon entry. Forecasts shortfalls in manganese mining and suggests what to do about them.",
+            "FastAPI, Next.js", "#exits", private=True),
     Station("codelafda", "CodeLafda", "T", "Feb 2026",
             "A multiplayer bug hunt where one player is secretly sabotaging the code.",
-            "Next.js, PartyKit, Monaco Editor", "CodeLafda"),
+            "Next.js, PartyKit, Monaco Editor", f"{USER}/CodeLafda"),
     Station("textmorph", "TextMorph", "TP", "Feb 2026",
             "Finds the text inside an image and replaces it without disturbing the picture around it.",
-            "Next.js, OpenCV, Redis", "TextMorph"),
+            "Next.js, OpenCV, Redis", f"{USER}/TextMorph"),
     Station("bookfast", "BookFast", "J", "Dec 2025",
             "Shared resource booking. The server refuses double bookings and everyone sees changes live.",
-            "MongoDB, Express, React, Socket.IO", "BookFast"),
+            "MongoDB, Express, React, Socket.IO", f"{USER}/BookFast"),
     Start("J", "First JavaScript repository", "Dec 2025", "javascript"),
     Start("T", "First TypeScript repository", "Oct 2025", "typescript"),
     Start("P", "First Python repository", "Jan 2025", "python"),
 ]
-ENDS_AT_STATION = {"aeromed": "I"}  # the first infrastructure project is a station itself
+
+SKILLS = [  # heading, colour, stops
+    ("Languages", "T", "TypeScript, JavaScript, Python, Kotlin, Swift, Rust, Go, Dart, Java, C, C++, Solidity, Liquid, "
+                       "Shell, HTML, CSS"),
+    ("Frontend and mobile", "J", "React, Next.js, Angular, Vue.js, Flutter, Jetpack Compose, SwiftUI, Redux, "
+                                 "Tailwind CSS, Sass, Bootstrap, Material UI, Framer Motion, GSAP, Three.js, WebGL, Vite, "
+                                 "WordPress"),
+    ("Backend and data", "P", "Node.js, Express, Django, FastAPI, Flask, REST APIs, GraphQL, gRPC, Socket.IO, MongoDB, "
+                              "PostgreSQL, MySQL, SQLite, Redis, Firebase, Supabase"),
+    ("AI and data science", "R", "MCP, llama.cpp, PyTorch, scikit-learn, OpenCV, pandas, NumPy, Matplotlib, Streamlit, "
+                                 "Power BI"),
+    ("Cloud and DevOps", "K", "Docker, Kubernetes, Terraform, Jenkins, GitHub Actions, Prometheus, Grafana, AWS, "
+                              "Google Cloud, Cloudflare, Vercel, Netlify, Render"),
+    ("Tools", "ink", "Git, GitHub, Figma, Canva, Postman, Puppeteer, Selenium, Playwright, npm, Visual Studio, n8n, "
+                     "Notion, Arduino, OpenSea"),
+]
 
 NAME = "Kishan Ojha"
-INTRO = ("Full-stack developer. Tech lead at Noesis Tech & Finance Consulting, "
-         "studying computer science at ITM Skills University.")
-KEY = ("Each line is something I build with, and each station is a project.",
-       "Scroll down to go back in time. A line ends where I picked it up.")
+INTRO = "Full-stack developer. I build tools for AI agents, apps that run AI on your phone, and the web products around them."
+KEY = ("Each line is a language, and each station is a project.",
+       "Scroll down to go back in time. A line ends where I first used it.")
 ORIGIN = ("First repository", "Oct 2024")
-EXITS = [("portfolio", "Portfolio"), ("email", "Email"), ("linkedin", "LinkedIn"),
-         ("x", "X"), ("instagram", "Instagram")]
+EXITS = [("portfolio", "Portfolio", "https://kishanojha.vercel.app/"),
+         ("email", "Email", "mailto:kishanojha462@gmail.com"),
+         ("linkedin", "LinkedIn", "https://www.linkedin.com/in/kishan-ojha-571876330/"),
+         ("x", "X", "https://x.com/kishann911"),
+         ("instagram", "Instagram", "https://instagram.com/_kishann911")]
 
 # ---------------------------------------------------------------- style
 
 THEMES = {
     "light": dict(ink="#15140F", soft="#5C5B54", faint="#CFCDC4", paper="#FFFFFF",
-                  J="#F5B700", T="#0B57E0", P="#008A52", I="#DB3A24", D="#7A3FC4",
-                  on=dict(J="#15140F", T="#FFFFFF", P="#FFFFFF", I="#FFFFFF", D="#FFFFFF")),
+                  J="#F5B700", T="#0B57E0", P="#008A52", R="#DB3A24", K="#7A3FC4",
+                  on=dict(J="#15140F", T="#FFFFFF", P="#FFFFFF", R="#FFFFFF", K="#FFFFFF")),
     "dark": dict(ink="#F3F1E8", soft="#A9A79D", faint="#3C414A", paper="#0D1117",
-                 J="#FFC629", T="#4F8FFF", P="#22B877", I="#FF6A4D", D="#B68AF2",
-                 on=dict.fromkeys("JTPID", "#0D1117")),
+                 J="#FFC629", T="#4F8FFF", P="#22B877", R="#FF6A4D", K="#B68AF2",
+                 on=dict.fromkeys("JTKPR", "#0D1117")),
 }
 
 
@@ -118,10 +145,10 @@ class Layout:
     name: float       # type sizes
     body: float
     meta: float
-    art: bool
+    wide: bool
 
-    def x(self, line: str) -> float:
-        return self.first + self.gap * list(LINES).index(line)
+    def x(self, slot: int) -> float:
+        return self.first + self.gap * slot
 
 
 WIDE = Layout(880, 36, 28, 12, 200, 38, 19, 16, True)
@@ -232,193 +259,41 @@ class Drawing:
             f'{"".join(self.body)}</svg>\n')
 
 
-def tracks(d: Drawing, lay: Layout, height: float, running: str, ending: dict[str, float] = {}):
-    for line in running:
-        x, stop = lay.x(line), ending.get(line, height)
-        d.add(f'<path d="M{x:g} 0V{stop:g}" stroke="{d.c[line]}" stroke-width="{lay.track}"/>')
+def tracks(d: Drawing, lay: Layout, height: float, slots: dict, stop: float, after: dict):
+    """Draws every running line. A line missing from `after` stops at `stop`; one with a new slot moves over."""
+    for line, slot in slots.items():
+        x = lay.x(slot)
+        if line not in after:
+            path = f"M{x:g} 0V{stop:g}"
+        elif after[line] == slot:
+            path = f"M{x:g} 0V{height:g}"
+        else:
+            to, a = lay.x(after[line]), stop + lay.track * 2.2
+            b = a + lay.gap * 2.2
+            path = f"M{x:g} 0V{a:g}C{x:g} {(a + b) / 2:g} {to:g} {(a + b) / 2:g} {to:g} {b:g}V{height:g}"
+        d.add(f'<path d="{path}" stroke="{d.c[line]}" stroke-width="{lay.track}"/>')
 
 
-def marker(d: Drawing, lay: Layout, lines: str, y: float):
+def marker(d: Drawing, lay: Layout, slots: list, y: float):
     r, stroke = lay.track * .98, lay.track * .4
-    left, right = lay.x(lines[0]), lay.x(lines[-1])
+    left, right = lay.x(min(slots)), lay.x(max(slots))
     d.add(f'<rect x="{left - r:g}" y="{y - r:g}" width="{right - left + 2 * r:g}" height="{2 * r:g}" '
           f'rx="{r:g}" fill="{d.c["paper"]}" stroke="{d.c["ink"]}" stroke-width="{stroke:g}"/>')
 
 
-# ---------------------------------------------------------------- pictograms, 170 x 112
+def lock(d: Drawing, x: float, y: float, size: float) -> float:
+    w, h = size * .66, size * .48
+    d.add(f'<rect x="{x:.1f}" y="{y - h:.1f}" width="{w:.1f}" height="{h:.1f}" fill="{d.c["ink"]}"/>'
+          f'<path d="M{x + w * .2:.1f} {y - h:.1f}v{-size * .14:.1f}a{w * .3:.1f} {w * .3:.1f} 0 0 1 {w * .6:.1f} 0v{size * .14:.1f}" '
+          f'stroke="{d.c["ink"]}" stroke-width="{size * .12:.1f}"/>')
+    return w
 
-
-def art_tree(d):
-    ink, gold = d.c["ink"], d.c["J"]
-    d.add(f'<path d="M85 112V16M85 94L49 58V38M85 94L121 58V38M63 72H36L20 56M107 72H134L150 56'
-          f'M85 68L67 50V24M85 68L103 50V24" stroke="{ink}" stroke-width="4" stroke-linejoin="round"/>')
-    leaves = [(20, 56), (36, 72), (49, 56), (49, 36), (67, 42), (67, 22), (85, 34), (85, 12),
-              (103, 22), (103, 42), (121, 36), (121, 56), (134, 72), (150, 56)]
-    d.css.append("@keyframes lit{0%,4%{opacity:0}9%,80%{opacity:1}90%,100%{opacity:0}}.l{animation:lit 9s infinite both}")
-    for i, (x, y) in enumerate(leaves):
-        d.add(f'<circle cx="{x}" cy="{y}" r="6" fill="{d.c["paper"]}" stroke="{ink}" stroke-width="3"/>'
-              f'<circle class="l" style="animation-delay:{i * .28:.2f}s" cx="{x}" cy="{y}" r="7.5" fill="{gold}"/>')
-
-
-def art_parity(d):
-    """640 dots. The coloured share is the literacy rate of men (top half) and women
-    (bottom half) at each census, from Parity's data/processed/derived/national_trend.json."""
-    census = {1951: (27.16, 8.86), 1961: (40.4, 15.35), 1971: (45.96, 21.97), 1981: (56.38, 29.76),
-              1991: (64.13, 39.29), 2001: (75.26, 53.67), 2011: (82.14, 65.46)}
-    step, half = 5.3, 53
-    for key, fill in (("a", d.c["faint"]), ("b", d.c["T"]), ("c", d.c["P"])):
-        d.add(f'<pattern id="{key}" width="{step}" height="{step}" patternUnits="userSpaceOnUse">'
-              f'<circle cx="2.65" cy="2.65" r="1.9" fill="{fill}"/></pattern>')
-    d.add('<g transform="translate(0 10)">')
-    d.add(f'<rect width="{32 * step:g}" height="{2 * half}" fill="url(#a)"/>')
-    before = [0, 0]
-    for k, (year, rates) in enumerate(census.items()):
-        on, off = k * 11, k * 11 + 11
-        if k:
-            d.css.append(f"@keyframes c{k}{{0%,{on}%{{opacity:0}}{on + 2}%,96%{{opacity:1}}98%,100%{{opacity:0}}}}"
-                         f".c{k}{{animation:c{k} 10s infinite}}")
-        d.add(f'<g class="c{k}">')
-        for n, rate in enumerate(rates):
-            columns = round(rate / 100 * 32)
-            d.add(f'<rect x="{before[n] * step:g}" y="{n * half}" width="{(columns - before[n]) * step:g}" '
-                  f'height="{half}" fill="{d.c["paper"]}"/><rect x="{before[n] * step:g}" y="{n * half}" '
-                  f'width="{(columns - before[n]) * step:g}" height="{half}" fill="url(#{"bc"[n]})"/>')
-            before[n] = columns
-        d.add("</g>")
-        last = year == 2011
-        start = f"0%,{on - .01:g}%{{opacity:0}}" if k else ""
-        stop = f"{on}%,96%{{opacity:1}}98%,100%{{opacity:0}}" if last else f"{on}%,{off - .01:g}%{{opacity:1}}{off}%,100%{{opacity:0}}"
-        d.css.append(f"@keyframes y{k}{{{start}{stop}}}.y{k}{{opacity:{int(last)};animation:y{k} 10s infinite}}")
-        d.add(f'<g class="y{k}">')
-        d.text(BOLD, str(year), 169, -9, 13, d.c["ink"], "end")
-        d.add("</g>")
-    w = d.text(BOLD, "Literate men", 0, -9, 13, d.c["T"])
-    d.text(BOLD, "women", w + 6, -9, 13, d.c["P"])
-    d.add("</g>")
-
-
-def art_seats(d):  # 30 rows of six
-    row_y = [24, 33, 42, 62, 71, 80]
-    taken, free, hops = "", "", [(6, 1), (13, 4), (19, 0), (25, 3)]
-    for r in range(30):
-        for s, y in enumerate(row_y):
-            seat = f"M{17 + r * 4.95:g} {y}h3.5v6h-3.5z"
-            if (r * 7 + s * 11 + r * s) % 5 < 3 and (r, s) not in hops:
-                taken += seat
-            else:
-                free += seat
-    d.add(f'<path d="M170 12H34C14 12 2 34 2 55S14 98 34 98H170" stroke="{d.c["ink"]}" stroke-width="4"/>'
-          f'<path d="{taken}" fill="{d.c["ink"]}"/><path d="{free}" fill="{d.c["faint"]}"/>')
-    d.css.append("@keyframes hop{0%,24%{opacity:1}25%,100%{opacity:0}}.h{animation:hop 8s infinite both}"
-                 "@media(prefers-reduced-motion:reduce){.h+.h{opacity:0}}")
-    for i, (r, s) in enumerate(hops):
-        x, y = 17 + r * 4.95 + 1.75, row_y[s] + 3
-        d.add(f'<g class="h" style="animation-delay:{i * 2 - 8}s"><circle cx="{x:g}" cy="{y}" r="9" fill="{d.c["D"]}"/>'
-              f'<path d="M{x - 4:g} {y}l3 3 5-6" stroke="{d.c["on"]["D"]}" stroke-width="2.4"/></g>')
-
-
-def art_mail(d):
-    ink = d.c["ink"]
-    for i in range(6):
-        d.add(f'<path d="M{3 + i * 28.6:g} 84v24h21v-24" stroke="{ink}" stroke-width="4"/>')
-    for n, tray in enumerate((1, 4, 2, 5)):
-        dx = 13.5 + tray * 28.6 - 85
-        d.css.append(f"@keyframes m{n}{{0%{{transform:translate(0,0);opacity:0}}3%,7%{{transform:translate(0,0);opacity:1}}"
-                     f"14%{{transform:translate({dx:g}px,0)}}21%{{transform:translate({dx:g}px,68px);opacity:1}}"
-                     f"25%,100%{{transform:translate({dx:g}px,68px);opacity:0}}}}"
-                     f".m{n}{{animation:m{n} 10s {n * 2.5}s infinite ease-in-out both}}")
-        if n:
-            d.css.append(f"@media(prefers-reduced-motion:reduce){{.m{n}{{opacity:0}}}}")
-        d.add(f'<g class="m{n}"><rect x="75.5" y="18" width="19" height="14" fill="{d.c["P"]}"/>'
-              f'<path d="M76 19l9 7 9-7" stroke="{d.c["on"]["P"]}" stroke-width="2"/></g>')
-    d.add(f'<path d="M66 6h38" stroke="{ink}" stroke-width="4"/>')
-
-
-def art_slabs(d):  # new-regime slabs for FY 2025-26: 0, 5, 10, 15, 20, 25, 30 percent
-    d.css.append("@keyframes up{0%{opacity:0}4%,74%{opacity:1}82%,100%{opacity:0}}.u{animation:up 8s infinite both}")
-    for i in range(7):
-        x, h = i * 24.6, 5 + i * 13
-        shape = f'x="{x:g}" y="{110 - h}" width="20" height="{h}"'
-        d.add(f'<rect {shape} fill="{d.c["faint"]}"/><rect class="u" style="animation-delay:{i * .5}s" {shape} '
-              f'fill="{d.c["P"] if i % 2 else d.c["T"]}"/>')
-    d.text(BOLD, "0%", 10, 98, 13, d.c["ink"], "middle")
-    d.text(BOLD, "30%", 157.6, 20, 13, d.c["ink"], "middle")
-
-
-def art_pulse(d):  # six services, one of them failing and recovering
-    beat, flat = "h8l4-11 7 21 5-10h8", "h32"
-    d.css.append("@keyframes ok{0%,30%{opacity:1}34%,66%{opacity:0}70%,100%{opacity:1}}"
-                 "@keyframes bad{0%,30%{opacity:0}34%,66%{opacity:1}70%,100%{opacity:0}}"
-                 ".ok{animation:ok 7s infinite}.bad{opacity:0;animation:bad 7s infinite}")
-    for i in range(6):
-        x, y = 3 + (i % 3) * 58, 5 + (i // 3) * 56
-        box = f'<rect x="{x}" y="{y}" width="48" height="46" {{}}/>'
-        wave = f'<path d="M{x + 8} {y + 23}{{}}" stroke="{{}}" stroke-width="3" stroke-linejoin="round"/>'
-        good = box.format(f'stroke="{d.c["ink"]}" stroke-width="4"') + wave.format(beat, d.c["P"])
-        if i == 4:
-            good = f'<g class="ok">{good}</g><g class="bad">' + box.format(
-                f'fill="{d.c["I"]}" stroke="{d.c["I"]}" stroke-width="4"') + wave.format(flat, d.c["on"]["I"]) + "</g>"
-        d.add(good)
-
-
-def art_sabotage(d):
-    rows = [(0, 74), (16, 96), (32, 70), (32, 104), (16, 58), (0, 30)]
-    for i, (x, w) in enumerate(rows):
-        bar = f'<path d="M{x} {10 + i * 18}h{w}" stroke="{d.c["ink"]}" stroke-width="8"/>'
-        d.add(f'<g class="fine">{bar}</g>' if i == 3 else bar)
-    d.css.append("@keyframes fine{0%,28%{opacity:1}29%,74%{opacity:0}75%,100%{opacity:1}}"
-                 "@keyframes cut{0%,28%{opacity:0}29%,74%{opacity:1}75%,100%{opacity:0}}"
-                 "@keyframes spy{0%{transform:translate(34px,22px)}22%,34%{transform:none}52%,100%{transform:translate(34px,22px)}}"
-                 "@keyframes dev{0%,48%{transform:translate(30px,-44px)}68%,80%{transform:none}100%{transform:translate(30px,-44px)}}"
-                 ".fine{animation:fine 8s infinite}.cut{opacity:0;animation:cut 8s infinite}"
-                 ".spy{animation:spy 8s infinite ease-in-out}.dev{animation:dev 8s infinite ease-in-out}"
-                 "@media(prefers-reduced-motion:reduce){.spy{transform:translate(34px,22px)}.dev{transform:translate(30px,-44px)}}")
-    d.add(f'<path class="cut" d="M32 64h34M80 70h22M114 60h22" stroke="{d.c["I"]}" stroke-width="8"/>')
-    arrow = "M0 0l5 19 5-7 8-2z"
-    d.add(f'<g class="spy"><path transform="translate(108 66)" d="{arrow}" fill="{d.c["I"]}" stroke="{d.c["paper"]}" stroke-width="2"/></g>'
-          f'<g class="dev"><path transform="translate(120 62)" d="{arrow}" fill="{d.c["T"]}" stroke="{d.c["paper"]}" stroke-width="2"/></g>')
-
-
-def art_morph(d):
-    ink, t = d.c["ink"], d.c["T"]
-    d.add(f'<rect x="2" y="4" width="166" height="104" stroke="{ink}" stroke-width="4"/>'
-          f'<path d="M4 106V92L34 78 62 92 104 74 166 98V106Z" fill="{d.c["faint"]}"/>'
-          f'<rect x="20" y="22" width="130" height="50" stroke="{t}" stroke-width="2" stroke-dasharray="6 4"/>')
-    for x, y in ((20, 22), (150, 22), (20, 72), (150, 72)):
-        d.add(f'<rect x="{x - 4}" y="{y - 4}" width="8" height="8" fill="{d.c["paper"]}" stroke="{t}" stroke-width="2.4"/>')
-    d.css.append("@keyframes wa{0%,42%{opacity:1}48%,92%{opacity:0}98%,100%{opacity:1}}"
-                 "@keyframes wb{0%,42%{opacity:0}48%,92%{opacity:1}98%,100%{opacity:0}}"
-                 ".wa{animation:wa 6s infinite}.wb{opacity:0;animation:wb 6s infinite}")
-    for cls, word in (("wa", "HELLO"), ("wb", "HOLA")):
-        d.add(f'<g class="{cls}">')
-        d.text(HEAVY, word, 85, 61, 40, ink, "middle")
-        d.add("</g>")
-
-
-def art_calendar(d):
-    ink = d.c["ink"]
-    busy = {(0, 0), (1, 2), (3, 1), (0, 3), (4, 0)}
-    for col in range(5):
-        for row in range(4):
-            x, y = 2 + col * 28, 4 + row * 27
-            fill = ink if (col, row) in busy else d.c["J"] if (col, row) == (2, 1) else "none"
-            d.add(f'<rect x="{x}" y="{y}" width="24" height="23" fill="{fill}" stroke="{ink}" stroke-width="3"/>')
-    d.css.append("@keyframes no{0%,12%{transform:none}30%{transform:translateX(-50px)}35%{transform:translateX(-41px)}"
-                 "39%{transform:translateX(-46px)}43%{transform:translateX(-42px)}62%,100%{transform:none}}"
-                 ".no{animation:no 5s infinite ease-in-out}")
-    d.add(f'<g class="no"><rect x="142" y="31" width="24" height="23" fill="{d.c["paper"]}" stroke="{d.c["I"]}" stroke-width="3"/>'
-          f'<path d="M149 37.5l10 10m0-10l-10 10" stroke="{d.c["I"]}" stroke-width="3"/></g>')
-
-
-ART = {"tree-of-knowledge": art_tree, "parity": art_parity, "flight-booking": art_seats, "mailsort": art_mail,
-       "taxpilot": art_slabs, "aeromed": art_pulse, "codelafda": art_sabotage, "textmorph": art_morph,
-       "bookfast": art_calendar}
 
 # ---------------------------------------------------------------- strips
 
 
 def hero(lay: Layout, theme: str, name: str):
-    d, small = Drawing(lay.width, theme), not lay.art
+    d, small = Drawing(lay.width, theme), not lay.wide
     ink, soft = d.c["ink"], d.c["soft"]
     left = lay.first - lay.track / 2
     y = 0.0
@@ -428,27 +303,24 @@ def hero(lay: Layout, theme: str, name: str):
         d.text(HEAVY, row, left - size * .06, y, size, ink)
     size = 17 if small else 23
     y += size * 1.6
-    for row in wrap(MEDIUM, INTRO, size, lay.width - left - 8):
+    for row in wrap(MEDIUM, INTRO, size, lay.width - left - 20):
         y += size * 1.34
         d.text(MEDIUM, row, left, y, size, ink)
     top = y + (40 if small else 52)
     n, bend = len(LINES), 30 if small else 40
-    cx, cy = lay.x("D") + bend, top + (n - 1) * lay.gap + bend
-    end_x, r = (252, 8.5) if small else (700, 12)
+    cx, cy = lay.x(n - 1) + bend, top + (n - 1) * lay.gap + bend
+    end_x, r = (268, 8.5) if small else (700, 12)
     key_size = 15 if small else 19
     rows = [r_ for k in KEY for r_ in wrap(MEDIUM, k, key_size, lay.width - lay.text_x - 6)]
     height = math.ceil(top + (n - 1) * lay.gap + 34 + key_size * 1.36 * len(rows) + (26 if small else 34))
     d.css.append("@keyframes go{to{stroke-dashoffset:var(--e)}}.go{animation:go var(--t) linear infinite}")
     for i, (line, label) in enumerate(LINES.items()):
-        x, ty = lay.x(line), top + i * lay.gap
+        x, ty = lay.x(i), top + i * lay.gap
         rad = cx - x
         path = f"M{end_x} {ty:g}H{cx:g}A{rad:g} {rad:g} 0 0 0 {x:g} {cy:g}V{height}"
         length = end_x - cx + math.pi / 2 * rad + height - cy
-        train = 40 if not small else 24
-        d.add(f'<path d="{path}" stroke="{d.c[line]}" stroke-width="{lay.track}"/>'
-              f'<path class="go" d="{path}" stroke="{d.c["paper"]}" stroke-width="{lay.track * .36:.1f}" stroke-linecap="round" '
-              f'stroke-dasharray="{train} {length + train:.0f}" stroke-dashoffset="{train + 4}" '
-              f'style="--e:{-length:.0f}px;--t:{[7, 5.5, 8, 6.5, 9][i]}s;animation-delay:{[0, 1.6, .7, 2.4, 1.1][i]}s"/>')
+        d.add(f'<path d="{path}" stroke="{d.c[line]}" stroke-width="{lay.track}"/>')
+        train(d, path, length, lay.track, [7, 5.5, 8, 6.5, 9][i], [0, 1.6, .7, 2.4, 1.1][i])
         d.bullet(line, end_x, ty, r)
         d.text(SEMI, label, end_x + r + (8 if small else 11), ty + r * .5, 15 if small else 20, ink)
     ky = top + (n - 1) * lay.gap + 30
@@ -458,41 +330,76 @@ def hero(lay: Layout, theme: str, name: str):
     d.save(name, height)
 
 
-def station(s: Station, lay: Layout, theme: str, name: str, running: str):
+def train(d: Drawing, path: str, length: float, track: float, seconds: float, delay: float):
+    size = track * 3.2
+    d.add(f'<path class="go" d="{path}" stroke="{d.c["paper"]}" stroke-width="{track * .36:.1f}" stroke-linecap="round" '
+          f'stroke-dasharray="{size:g} {length + size:.0f}" stroke-dashoffset="{size + 4:g}" '
+          f'style="--e:{-length:.0f}px;--t:{seconds}s;animation-delay:{delay}s"/>')
+
+
+def station(s: Station, lay: Layout, theme: str, name: str, slots: dict, after: dict):
     d = Drawing(lay.width, theme)
-    limit = (672 if lay.art else lay.width - 4) - lay.text_x
-    rows = wrap(MEDIUM, s.text, lay.body, limit)
-    base = lay.name * .72 + (30 if lay.art else 20)
-    y = base + lay.body * .45
-    body_y = [y := y + lay.body * 1.32 for _ in rows]
-    stack = wrap(MEDIUM, s.stack, lay.meta, limit - lay.meta * 5)
-    meta_y = y + lay.meta * 1.95
-    height = math.ceil(max(meta_y + lay.meta * 1.3 * (len(stack) - 1) + (34 if lay.art else 24), 176 if lay.art else 0))
-    mid = base - lay.name * .35
-    ends = ENDS_AT_STATION.get(s.slug, "")
-    tracks(d, lay, height, running, {ends: mid} if ends else {})
-    marker(d, lay, s.lines, mid)
-    d.text(BOLD, s.name, lay.text_x, base, lay.name, d.c["ink"])
-    for row, ry in zip(rows, body_y):
-        d.text(MEDIUM, row, lay.text_x, ry, lay.body, d.c["ink"])
-    w = d.text(BOLD, s.date, lay.text_x, meta_y, lay.meta, d.c["ink"])
-    for i, row in enumerate(stack):
-        d.text(MEDIUM, row, lay.text_x + w + lay.meta * .8, meta_y + i * lay.meta * 1.3, lay.meta, d.c["soft"])
-    if lay.art:
-        d.add(f'<g transform="translate(700 {(height - 112) / 2:g})">')
-        ART[s.slug](d)
+    head, body = (lay.name * 1.5, lay.body * 1.1) if s.major else (lay.name, lay.body)
+    limit = (560 if s.major else 672) - lay.text_x if lay.wide else lay.width - 8 - lay.text_x
+    base = head * .72 + (30 if lay.wide else 20) * (1.3 if s.major else 1)
+    mid = base - head * .35
+    y = base
+    words = []
+    for i, row in enumerate(wrap(BOLD, s.name, head, limit)):
+        y = base + i * head * .98
+        words.append((BOLD, row, y, head))
+    y += body * .45
+    for row in wrap(MEDIUM, s.text, body, limit):
+        y += body * 1.32
+        words.append((MEDIUM, row, y, body))
+    y += lay.meta * 1.95
+
+    # date, lock and stack, flowing onto a new row when the line is full
+    meta, x = [], 0.0
+    items = [("date", s.date)] + ([("lock", "Private")] if s.private else [])
+    stack = s.stack.split(", ")
+    items += [("stack", w + ("," if i < len(stack) - 1 else "")) for i, w in enumerate(stack)]
+    for i, (kind, word) in enumerate(items):
+        face = MEDIUM if kind == "stack" else BOLD
+        width = face.width(word, lay.meta) + (lay.meta * .95 if kind == "lock" else 0)
+        if x and x + width > limit:
+            x, y = 0.0, y + lay.meta * 1.4
+        meta.append((kind, word, face, lay.text_x + x, y))
+        gap = .3 if kind == "stack" else .85
+        x += width + lay.meta * gap
+
+    bottom = y + (34 if lay.wide else 24) * (1.3 if s.major else 1)
+    if s.major:
+        art = (592, None, 280, 250) if lay.wide else (lay.text_x, bottom - 8, 280, 250)
+    else:
+        art = (700, None, 170, 112) if lay.wide else None
+    height = math.ceil(max(bottom, art[3] + 64) if lay.wide else bottom + (art[3] + 18 if art else 0))
+
+    tracks(d, lay, height, slots, mid, after)
+    marker(d, lay, [slots[line] for line in s.lines], mid)
+    for face, row, ry, size in words:
+        d.text(face, row, lay.text_x, ry, size, d.c["ink"])
+    for kind, word, face, mx, my in meta:
+        if kind == "lock":
+            lock(d, mx, my, lay.meta)
+            mx += lay.meta * .95
+        d.text(face, word, mx, my, lay.meta, d.c["soft" if kind == "stack" else "ink"])
+    if art:
+        ax, ay, w, h = art
+        d.add(f'<g data-frame="{w} {h}" transform="translate({ax} {ay if ay is not None else (height - h) / 2:g})">')
+        ART[s.slug](d, BOLD)
         d.add("</g>")
     d.save(name, height)
 
 
-def start(s: Start, lay: Layout, theme: str, name: str, running: str):
+def start(s: Start, lay: Layout, theme: str, name: str, slots: dict, after: dict):
     d = Drawing(lay.width, theme)
-    height, r = (72, 12) if lay.art else (54, 8.5)
-    mid = height / 2 - 4
-    tracks(d, lay, height, running, {s.line: mid})
-    if running == s.line:  # the oldest line hands over to the plain track to the origin
-        d.add(f'<path d="M{lay.x(s.line):g} {mid}V{height}" stroke="{d.c["ink"]}" stroke-width="{lay.track * .34:.1f}"/>')
-    d.bullet(s.line, lay.x(s.line), mid, r + 3)
+    height, r = (72, 12) if lay.wide else (54, 8.5)
+    mid, x = height / 2 - 4, lay.x(slots[s.line])
+    tracks(d, lay, height, slots, mid, after)
+    if not after:  # the oldest line hands over to the plain track to the origin
+        d.add(f'<path d="M{x:g} {mid}V{height}" stroke="{d.c["ink"]}" stroke-width="{lay.track * .34:.1f}"/>')
+    d.bullet(s.line, x, mid, r + 3)
     milestone(d, lay, s.text, s.date, mid)
     d.save(name, height)
 
@@ -502,10 +409,10 @@ def milestone(d, lay, text, date, mid):
     d.text(MEDIUM, date, lay.text_x + w + lay.body * .6, mid + lay.body * .36, lay.body, d.c["soft"])
 
 
-def origin(lay: Layout, theme: str, name: str):
+def origin(lay: Layout, theme: str, name: str, slot: int):
     d = Drawing(lay.width, theme)
-    height, r = (96, 17) if lay.art else (70, 12)
-    x, mid = lay.x("P"), height * .56
+    height, r = (96, 17) if lay.wide else (70, 12)
+    x, mid = lay.x(slot), height * .56
     d.add(f'<path d="M{x:g} 0V{mid:g}" stroke="{d.c["ink"]}" stroke-width="{lay.track * .34:.1f}"/>'
           f'<circle cx="{x:g}" cy="{mid:g}" r="{r}" fill="{d.c["ink"]}"/>'
           f'<circle cx="{x:g}" cy="{mid:g}" r="{r * .4:g}" fill="{d.c["paper"]}"/>')
@@ -513,13 +420,78 @@ def origin(lay: Layout, theme: str, name: str):
     d.save(name, height)
 
 
+def skills(lay: Layout, theme: str, name: str):
+    """Every skill is a stop. A line that runs out of room turns round and carries on below."""
+    d = Drawing(lay.width, theme)
+    d.css.append("@keyframes go{to{stroke-dashoffset:var(--e)}}.go{animation:go var(--t) linear infinite}")
+    size, step, track, gap = (17, 56, 10, 24) if lay.wide else (15, 48, 8, 17)
+    left, right = (lay.text_x if lay.wide else 6), lay.width - 8
+    a, b = left + step / 2 + track, right - step / 2 - track  # the straight part, clear of the turns
+    y = 14.0
+    for index, (heading, colour, stops) in enumerate(SKILLS):
+        if lay.wide:
+            rows = wrap(BOLD, heading, 21, left - 44)
+            for i, row in enumerate(rows):
+                d.text(BOLD, row, lay.first - lay.track / 2, y + 7 + i * 25, 21, d.c["ink"])
+        else:
+            d.text(BOLD, heading, 12, y + 10, 19, d.c["ink"])
+            y += 38
+        lines, line, used = [], [], 0.0
+        for stop in stops.split(", "):
+            w = MEDIUM.width(stop, size)
+            if line and used + gap + w > b - a:
+                lines.append(line)
+                line, used = [], 0.0
+            used += w + (gap if line else 0)
+            line.append((stop, w))
+        lines.append(line)
+        dots, path, length, pen = [], "", 0.0, 0.0
+        for r, line in enumerate(lines):
+            full = r < len(lines) - 1
+            room = (b - a - sum(w for _, w in line)) / max(len(line) - 1, 1) if full else gap
+            room, x, back = min(room, gap * 3), a, r % 2
+            centres = []
+            for stop, w in line:
+                centres.append((stop, x + w / 2))
+                x += w + room
+            if back:
+                centres = [(stop, a + b - x) for stop, x in centres]
+            dots += [(stop, x, y) for stop, x in centres]
+            if r == 0:
+                path, pen = f"M{centres[0][1]:.1f} {y:g}", centres[0][1]
+            stop_x = (a if back else b) if full else centres[-1][1]
+            path += f"H{stop_x:.1f}"
+            length += abs(stop_x - pen)
+            pen = stop_x
+            if full:
+                path += f"A{step / 2:g} {step / 2:g} 0 0 {0 if back else 1} {pen:.1f} {y + step:g}"
+                length += math.pi * step / 2
+                y += step
+        fill = d.c[colour]
+        d.add(f'<path d="{path}" stroke="{fill}" stroke-width="{track}" stroke-linecap="round"/>')
+        train(d, path, length, track, round(length / 95, 1), round(index * .8, 1))
+        for stop, x, dy in dots:
+            d.add(f'<circle cx="{x:.1f}" cy="{dy:g}" r="{track * .72:.1f}" fill="{d.c["paper"]}" stroke="{d.c["ink"]}" stroke-width="{track * .32:.1f}"/>')
+            d.text(MEDIUM, stop, x, dy + track * .8 + size * 1.02, size, d.c["ink"], "middle")
+        y += step + (22 if lay.wide else 20)
+    d.save(name, math.ceil(y - 26))
+
+
 def exits():
-    for n, (slug, label) in enumerate(EXITS, 1):
-        d = Drawing(160, "light")
-        d.add(f'<rect width="160" height="56" fill="{d.c["J"]}"/><rect x="8" y="8" width="40" height="40" fill="{d.c["ink"]}"/>')
-        d.text(BOLD, str(n), 28, 38, 28, d.c["J"], "middle")
-        d.text(BOLD, label, 58, 35, 20, d.c["ink"])
-        d.save(f"exit-{slug}", 56)
+    """Contact tiles. Five of them always share one row, so the phone version stacks number over label."""
+    for n, (slug, label, _) in enumerate(EXITS, 1):
+        for size in ("wide", "small"):
+            d = Drawing(176 if size == "wide" else 80, "light")
+            ink, sign = d.c["ink"], d.c["J"]
+            if size == "wide":
+                d.add(f'<rect x="3" width="170" height="60" fill="{sign}"/><rect x="11" y="8" width="44" height="44" fill="{ink}"/>')
+                d.text(BOLD, str(n), 33, 40, 30, sign, "middle")
+                d.text(BOLD, label, 66, 37, 21, ink)
+            else:
+                d.add(f'<rect x="2" width="76" height="84" fill="{sign}"/><rect x="22" y="9" width="36" height="36" fill="{ink}"/>')
+                d.text(BOLD, str(n), 40, 35.5, 25, sign, "middle")
+                d.text(BOLD, label, 40, 67, 15, ink, "middle")
+            d.save(f"exit-{slug}-{size}", 60 if size == "wide" else 84)
 
 
 # ---------------------------------------------------------------- readme
@@ -535,35 +507,56 @@ def picture(slug: str, href: str, alt: str) -> str:
             f'</picture></a>')
 
 
+def exit_tile(n: int, slug: str, label: str, href: str) -> str:
+    p = f"map/svg/exit-{slug}"
+    return (f'<a href="{href}"><picture><source media="(max-width: 600px)" srcset="{p}-small.svg">'
+            f'<img src="{p}-wide.svg" width="19.9%" align="top" alt="Exit {n}: {label}"></picture></a>')
+
+
+def fill(readme: str, block: str, content: str) -> str:
+    a, b = f"<!-- {block}:start -->", f"<!-- {block}:end -->"
+    head, rest = readme.split(a, 1)
+    return f"{head}{a}\n<p>{content}</p>\n{b}{rest.split(b, 1)[1]}"
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     for old in OUT.glob("*.svg"):
         old.unlink()
-    parts = [picture("hero", "https://kishanojha.vercel.app/", f"{NAME}. {INTRO} {' '.join(KEY)} "
-                     f"Lines: {', '.join(LINES.values())}.")]
-    variants = [(lay, size, theme) for lay, size in ((WIDE, "wide"), (SMALL, "small")) for theme in THEMES]
-    for lay, size, theme in variants:
-        hero(lay, theme, f"hero-{size}-{theme}")
-        origin(lay, theme, f"origin-{size}-{theme}")
-    running = "".join(LINES)
+    variants = [(lay, f"{size}-{theme}", theme) for lay, size in ((WIDE, "wide"), (SMALL, "small")) for theme in THEMES]
+    for lay, tag, theme in variants:
+        hero(lay, theme, f"hero-{tag}")
+        skills(lay, theme, f"skills-{tag}")
+    parts = [picture("hero", "https://kishanojha.vercel.app/",
+                     f"{NAME}. {INTRO} {' '.join(KEY)} Lines: {', '.join(LINES.values())}.")]
+    slots = {line: i for i, line in enumerate(LINES)}
     for stop in ROUTE:
-        slug = stop.slug if isinstance(stop, Station) else f"start-{stop.query}"
-        for lay, size, theme in variants:
-            (station if isinstance(stop, Station) else start)(stop, lay, theme, f"{slug}-{size}-{theme}", running)
         if isinstance(stop, Station):
-            running = running.replace(ENDS_AT_STATION.get(slug, "-"), "")
-            on = " and ".join(LINES[x] for x in stop.lines)
-            parts.append(picture(slug, f"{USER}/{stop.repo}", f"{stop.name}, {stop.date}. {stop.text} Built with {stop.stack}. On the {on} line{'s' * (len(stop.lines) > 1)}."))
+            after = {line: slot for line, slot in slots.items() if line not in stop.ends}
+            if stop.ends:  # close the gap the finished line leaves
+                after = {line: i for i, line in enumerate(after)}
+            slug, href = stop.slug, stop.href
+            alt = (f"{stop.name}, {stop.date}. {stop.text} Built with {stop.stack}. "
+                   f"{'Private repository. ' if stop.private else ''}On the "
+                   f"{' and '.join(LINES[x] for x in stop.lines)} line{'s' * (len(stop.lines) > 1)}.")
         else:
-            running = running.replace(stop.line, "")
-            parts.append(picture(slug, f"{USER}?tab=repositories&amp;language={stop.query}", f"{stop.text}, {stop.date}. The {LINES[stop.line]} line starts here."))
+            after = {line: slot for line, slot in slots.items() if line != stop.line}
+            slug, href = f"start-{stop.query}", f"{USER}?tab=repositories&amp;language={stop.query}"
+            alt = f"{stop.text}, {stop.date}. The {LINES[stop.line]} line starts here."
+        for lay, tag, theme in variants:
+            (station if isinstance(stop, Station) else start)(stop, lay, theme, f"{slug}-{tag}", slots, after)
+        parts.append(picture(slug, href, alt))
+        last, slots = slots, after
+    for lay, tag, theme in variants:
+        origin(lay, theme, f"origin-{tag}", max(last.values()))
     parts.append(picture("origin", f"{USER}?tab=repositories", f"{ORIGIN[0]}, {ORIGIN[1]}. The map starts here."))
     exits()
-    readme = HERE.parent / "README.md"
-    a, b = "<!-- map:start -->", "<!-- map:end -->"
-    text = readme.read_text()
-    head, rest = text.split(a, 1)
-    readme.write_text(f"{head}{a}\n<p>{''.join(parts)}</p>\n{b}{rest.split(b, 1)[1]}")
+
+    path = HERE.parent / "README.md"
+    text = fill(path.read_text(), "map", "".join(parts))
+    text = fill(text, "skills", picture("skills", "#skills", " ".join(f"{h}: {s}." for h, _, s in SKILLS)))
+    text = fill(text, "exits", "".join(exit_tile(n, *e) for n, e in enumerate(EXITS, 1)))
+    path.write_text(text)
 
 
 if __name__ == "__main__":
